@@ -39,9 +39,9 @@
     const loading = document.querySelector('#loading');
     const buildUrl = 'Build';
     const config = {
-      dataUrl: buildUrl + '/6270eb66ee8077e638a590aadd0e3a64.data',
-      frameworkUrl: buildUrl + '/d957ba34263947299e27d8f68e5db388.framework.js',
-      codeUrl: buildUrl + '/b0636a98a2b00460af78cec6adcb79d6.wasm',
+      dataUrl: buildUrl + '/a5248efe8ec5dd36e5a6162c779df286.data',
+      frameworkUrl: buildUrl + '/047be86974e622bc2ea7ade4bde8d788.framework.js',
+      codeUrl: buildUrl + '/597731c24666fcb371e607fca852c463.wasm',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "DefaultCompany",
       productName: "NecroFishing",
@@ -57,7 +57,7 @@
       document.querySelector('#percent').textContent = 'Ошибка загрузки';
     }
     const script = document.createElement('script');
-    script.src = buildUrl + '/dfb04067ed0b1548c06c468af7165548.loader.js';
+    script.src = buildUrl + '/e9eb5e40b8cbc5a8e60c03ce75162a5f.loader.js';
     script.onerror = () => showError('Файл загрузчика недоступен.');
     script.onload = () => createUnityInstance(canvas, config, progress => {
       document.querySelector('#progress').style.width = (progress * 100) + '%';
