@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09171c">
+  <title>NecroFishing — прототип рыбалки</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #09171c; color: #e8dfc7; font: 15px system-ui, sans-serif; }
+    #unity-container { position: fixed; inset: 0; }
+    #unity-canvas { display: block; width: 100%; height: 100%; background: #09171c; outline: none; }
+    #loading { position: fixed; inset: 0; display: grid; place-content: center; padding: 32px; text-align: center; background: radial-gradient(ellipse at 50% 30%, #19383e, #09171c 70%); z-index: 3; }
+    .eyebrow { color: #b6a17b; font-size: 11px; letter-spacing: .24em; }
+    h1 { font: normal clamp(30px, 5vw, 52px) Georgia, serif; margin: 24px 0 12px; }
+    #message { color: #97aaa7; max-width: 430px; line-height: 1.7; margin: 0 auto; }
+    .track { height: 2px; width: min(320px, 75vw); margin: 36px auto 16px; background: #334844; }
+    #progress { height: 100%; width: 0; background: #c1a579; transition: width .15s; }
+    #percent { color: #b6a17b; font-size: 12px; }
+    #fullscreen { position: fixed; right: 12px; bottom: 8px; z-index: 2; border: 0; padding: 5px 8px; background: #0c2027aa; color: #acb9b1; cursor: pointer; font-size: 12px; }
+    #portrait { display: none; position: fixed; inset: 0; place-content: center; text-align: center; background: #09171c; padding: 30px; z-index: 5; line-height: 1.8; }
+    @media (orientation: portrait) and (max-width: 700px) { #portrait { display: grid; } }
+  </style>
+</head>
+<body>
+  <main id="unity-container">
+    <canvas id="unity-canvas" width="1600" height="900" tabindex="0" aria-label="Рыбалка чернокнижника: выберите удочку или сеть"></canvas>
+  </main>
+  <div id="loading" role="status" aria-live="polite">
+    <div class="eyebrow">NECROFISHING / ПРОТОТИП 01</div>
+    <h1>У тихой воды</h1>
+    <p id="message">Собираем снасти. Скоро можно будет остаться наедине с озером.</p>
+    <div class="track"><div id="progress"></div></div><div id="percent">0%</div>
+  </div>
+  <button id="fullscreen" type="button" title="Полноэкранный режим">⛶ На весь экран</button>
+  <div id="portrait">Поверните устройство горизонтально,<br>чтобы видеть озеро и снасти.</div>
+  <script>
+    const canvas = document.querySelector('#unity-canvas');
+    const loading = document.querySelector('#loading');
+    const buildUrl = 'Build';
+    const config = {
+      dataUrl: buildUrl + '/24633e194c2f30bb4a303085088c3fff.data',
+      frameworkUrl: buildUrl + '/61ded2ee4e60d19c6c1e84061a90eeb4.framework.js',
+      codeUrl: buildUrl + '/e855f5a2d50a72b00ebbd8d01087f3df.wasm',
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: "DefaultCompany",
+      productName: "NecroFishing",
+      productVersion: "1.0",
+      matchWebGLToCanvasSize: true,
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+      showBanner: (message, type) => { if (type === 'error') showError(message); }
+    };
+    let instance;
+    function showError(message) {
+      loading.style.display = 'grid';
+      document.querySelector('#message').textContent = 'Не удалось открыть озеро. Обновите страницу или попробуйте современный браузер с WebGL 2. ' + message;
+      document.querySelector('#percent').textContent = 'Ошибка загрузки';
+    }
+    const script = document.createElement('script');
+    script.src = buildUrl + '/51a997d0b5109bb3cf9ee238e10cdc5c.loader.js';
+    script.onerror = () => showError('Файл загрузчика недоступен.');
+    script.onload = () => createUnityInstance(canvas, config, progress => {
+      document.querySelector('#progress').style.width = (progress * 100) + '%';
+      document.querySelector('#percent').textContent = Math.round(progress * 100) + '%';
+    }).then(unity => {
+      instance = unity;
+      loading.style.display = 'none';
+      canvas.focus();
+      window.necroFishingReady = true;
+    }).catch(showError);
+    document.body.appendChild(script);
+    document.querySelector('#fullscreen').addEventListener('click', () => { if (instance) instance.SetFullscreen(1); });
+    canvas.addEventListener('contextmenu', event => event.preventDefault());
+  </script>
+</body>
+</html>
